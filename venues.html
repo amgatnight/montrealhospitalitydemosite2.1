@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venues | Montreal Hospitality</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'mh-navy': '#0B0F19',
+                        'mh-gold': '#C5A059',
+                        'mh-gold-light': '#D6B88A',
+                        'mh-dark': '#05070A',
+                        'mh-gray': '#1A1D24',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+
+        .tao-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .tao-subheading {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0B0F19;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Nav */
+        .nav-scrolled {
+            background-color: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(10px);
+            padding-top: 1.2rem !important;
+            padding-bottom: 1.2rem !important;
+            border-bottom: 1px solid rgba(197, 160, 89, 0.1);
+        }
+
+        /* Image Hover Effects */
+        .img-zoom-container { overflow: hidden; }
+        .img-zoom {
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .group:hover .img-zoom {
+            transform: scale(1.08);
+        }
+
+        /* Video zoom effect */
+        .video-zoom {
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease;
+        }
+        .group:hover .video-zoom {
+            transform: scale(1.08);
+        }
+
+        /* Smooth underline animation */
+        .link-hover {
+            position: relative;
+        }
+        .link-hover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: #C5A059;
+            transition: width 0.3s ease;
+        }
+        .link-hover:hover::after {
+            width: 100%;
+        }
+
+        /* Button hover animations */
+        .btn-hover {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-hover:hover::before {
+            left: 100%;
+        }
+
+        /* Card hover lift */
+        .card-lift {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-lift:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stagger children animations */
+        .stagger-children > * {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .stagger-children.active > *:nth-child(1) { transition-delay: 0ms; opacity: 1; transform: translateY(0); }
+        .stagger-children.active > *:nth-child(2) { transition-delay: 100ms; opacity: 1; transform: translateY(0); }
+        .stagger-children.active > *:nth-child(3) { transition-delay: 200ms; opacity: 1; transform: translateY(0); }
+        .stagger-children.active > *:nth-child(4) { transition-delay: 300ms; opacity: 1; transform: translateY(0); }
+
+        /* Dropdown Filter Styles */
+        .filter-dropdown {
+            position: relative;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            transition: border-color 0.3s ease;
+        }
+        .filter-dropdown:hover {
+            border-color: #C5A059;
+        }
+        .filter-dropdown select {
+            appearance: none;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 40px 12px 0;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .filter-dropdown select:focus {
+            outline: none;
+        }
+        .filter-dropdown select option {
+            background: #0B0F19;
+            color: white;
+            padding: 10px;
+        }
+        .filter-dropdown::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            pointer-events: none;
+            font-size: 12px;
+        }
+
+        /* Venue card overlay */
+        .venue-overlay {
+            background: linear-gradient(to top, rgba(11, 15, 25, 0.9) 0%, rgba(11, 15, 25, 0.4) 50%, transparent 100%);
+        }
+
+        /* View button on hover */
+        .view-btn {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+        .group:hover .view-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Clear button */
+        .clear-btn {
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        .clear-btn:hover {
+            border-color: #C5A059;
+            color: #C5A059;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="antialiased selection:bg-mh-gold selection:text-mh-navy">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                 alt="Montreal Hospitality" 
+                 class="h-24 mb-6 animate-pulse object-contain mx-auto">
+            <div class="w-32 h-[1px] bg-mh-gray mx-auto overflow-hidden">
+                <div class="w-full h-full bg-mh-gold" style="animation: shimmer 1.5s infinite;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-8 px-8 lg:px-16 flex justify-between items-center text-white uppercase text-[11px] tracking-[0.2em] font-medium bg-mh-navy/90 backdrop-blur-md border-b border-white/10">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden text-mh-gold z-50 hover:rotate-90 transition-transform duration-300">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <!-- Logo -->
+        <a href="index.html" target="_self" class="absolute left-1/2 transform -translate-x-1/2 lg:static lg:transform-none z-50 group">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                 alt="Montreal Hospitality" 
+                 class="h-12 object-contain">
+        </a>
+
+        <!-- Desktop Links -->
+        <div class="hidden lg:flex items-center gap-12">
+            <a href="venues.html" target="_self" class="link-hover text-mh-gold transition-colors">Venues</a>
+            <a href="sports.html" target="_self" class="link-hover hover:text-mh-gold transition-colors">Sports</a>
+            <a href="index.html#apartments" target="_self" class="link-hover hover:text-mh-gold transition-colors">Apartments</a>
+            <a href="concierge.html" target="_self" class="link-hover hover:text-mh-gold transition-colors">Concierge</a>
+            <a href="index.html#private-events" target="_self" class="link-hover hover:text-mh-gold transition-colors">Events</a>
+            <a href="index.html#careers" target="_self" class="link-hover hover:text-mh-gold transition-colors">Careers</a>
+        </div>
+
+        <!-- Right Actions -->
+        <div class="hidden lg:flex items-center gap-8">
+            <a href="#" class="hover:text-mh-gold transition-colors hover:scale-110 transform duration-300"><i class="fa-brands fa-instagram text-lg"></i></a>
+            <a href="#contact" class="btn-hover border border-white/30 px-6 py-2 hover:border-mh-gold hover:text-mh-gold transition-all">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-mh-navy z-40 transform -translate-x-full transition-transform duration-500 flex flex-col justify-center items-center gap-8 lg:hidden">
+        <a href="venues.html" target="_self" class="text-2xl font-serif text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Venues</a>
+        <a href="sports.html" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Sports</a>
+        <a href="index.html#apartments" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Apartments</a>
+        <a href="concierge.html" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Concierge</a>
+        <a href="index.html#private-events" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Events</a>
+        <a href="index.html#careers" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Careers</a>
+    </div>
+
+    <!-- Hero Section with Slideshow -->
+    <header class="relative h-[50vh] w-full overflow-hidden flex items-center justify-center">
+        <div class="absolute inset-0 z-0">
+            <!-- Slideshow Container -->
+            <div id="hero-slideshow" class="w-full h-full relative">
+                <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770663408/494919489_18065050060967846_8298752607161143617_n_qdutpx.jpg" 
+                     class="slideshow-img absolute inset-0 w-full h-full object-cover opacity-30 scale-105 transition-opacity duration-1000" 
+                     style="opacity: 1;"
+                     alt="Slide 1">
+                <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769638018/Gemini_Generated_Image_jlwtqejlwtqejlwt_bq4pqd.jpg" 
+                     class="slideshow-img absolute inset-0 w-full h-full object-cover opacity-30 scale-105 transition-opacity duration-1000" 
+                     style="opacity: 0;"
+                     alt="Slide 2">
+                <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770156085/IMG_1694_oe5gzf.jpg" 
+                     class="slideshow-img absolute inset-0 w-full h-full object-cover opacity-30 scale-105 transition-opacity duration-1000" 
+                     style="opacity: 0;"
+                     alt="Slide 3">
+                <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770663487/After_dinner_it_s_straight_to_the_dance_floor_Tonight_zack.cola_marcel.wynn_bring_you_2_oouas3.jpg" 
+                     class="slideshow-img absolute inset-0 w-full h-full object-cover opacity-30 scale-105 transition-opacity duration-1000" 
+                     style="opacity: 0;"
+                     alt="Slide 4">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-mh-navy/60 via-mh-navy/40 to-mh-navy"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-6 max-w-6xl mx-auto pt-20">
+            <h1 class="text-5xl md:text-7xl lg:text-8xl tao-heading text-white mb-6 leading-[0.95] reveal">
+                Venues
+            </h1>
+            <p class="text-gray-400 max-w-2xl mx-auto font-light text-lg reveal">
+                Discover Montreal's most prestigious nightlife destinations
+            </p>
+        </div>
+    </header>
+
+    <!-- Filter Section -->
+    <section class="py-8 bg-mh-navy border-b border-white/10 sticky top-[88px] z-30">
+        <div class="max-w-[95%] mx-auto px-6">
+            <div class="flex flex-wrap items-center justify-between gap-6 reveal">
+                <div class="flex flex-wrap items-center gap-8 flex-1">
+                    <!-- Cities Dropdown -->
+                    <div class="filter-dropdown min-w-[150px]">
+                        <select id="city-filter">
+                            <option value="all">Cities</option>
+                            <option value="montreal">Montreal</option>
+                        </select>
+                    </div>
+
+                    <!-- Venue Types Dropdown -->
+                    <div class="filter-dropdown min-w-[150px]">
+                        <select id="type-filter">
+                            <option value="all">Venue Types</option>
+                            <option value="nightclub">Nightclub</option>
+                            <option value="rooftop">Rooftop</option>
+                            <option value="supper">Supper Club</option>
+                            <option value="bar">Bar</option>
+                        </select>
+                    </div>
+
+                    <!-- Brands Dropdown -->
+                    <div class="filter-dropdown min-w-[150px]">
+                        <select id="brand-filter">
+                            <option value="all">Brands</option>
+                            <option value="yoko-luna">Yoko Luna</option>
+                            <option value="hang-bar">Hang Bar</option>
+                            <option value="bordelle">Bord'Elle</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Clear Button -->
+                <button id="clear-filters" class="clear-btn px-6 py-2 text-xs tracking-[0.2em] uppercase text-white hover:text-mh-gold transition-colors">
+                    Clear
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Venues Grid - TAO Style -->
+    <section id="venues-grid" class="py-16 bg-mh-dark">
+        <div class="max-w-[95%] mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+
+                <!-- Yoko Luna -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="rooftop nightclub" data-brand="yoko-luna">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769638377/473706203_18053071472498519_2657822319212069239_n_vf5i6r.jpg" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="Yoko Luna">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <!-- View Button -->
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">Yoko Luna</h3>
+                        <p class="text-gray-400 text-sm">Old Montreal</p>
+                    </div>
+                </div>
+
+                <!-- Hang Bar -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="bar" data-brand="hang-bar">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769647795/HangBarNYE_k69lgr.jpg" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="Hang Bar">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">Hang Bar</h3>
+                        <p class="text-gray-400 text-sm">Downtown</p>
+                    </div>
+                </div>
+
+                <!-- Bord'Elle -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="supper nightclub" data-brand="bordelle">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769637448/Corporate_rdyrdn.jpg" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="Bord'Elle">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">Bord'Elle</h3>
+                        <p class="text-gray-400 text-sm">Old Port</p>
+                    </div>
+                </div>
+
+                <!-- 212 Montreal -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="nightclub">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770156124/IMG_1696_o0453l.jpg" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="212 Montreal">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">212 Montreal</h3>
+                        <p class="text-gray-400 text-sm">Downtown</p>
+                    </div>
+                </div>
+
+                <!-- Jardin Azul -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="rooftop bar">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770156232/469422844_122151683468330294_8633735043064570245_n_ommhfi.jpg" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="Jardin Azul">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">Jardin Azul</h3>
+                        <p class="text-gray-400 text-sm">Plateau</p>
+                    </div>
+                </div>
+
+                <!-- La Voûte -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="nightclub">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770678468/Untitled-2_hkshfs.webp" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="La Voûte">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">La Voûte</h3>
+                        <p class="text-gray-400 text-sm">Old Montreal</p>
+                    </div>
+                </div>
+
+                <!-- Soubois -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card" data-city="montreal" data-type="supper">
+                    <div class="img-zoom-container w-full h-full relative">
+                        <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770678514/soubois-montreal_vkybjn.jpg" 
+                             class="img-zoom w-full h-full object-cover" 
+                             alt="Soubois">
+                        <div class="absolute inset-0 venue-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-mh-navy/90 via-transparent to-transparent z-10"></div>
+
+                    <div class="absolute inset-0 flex items-center justify-center z-20">
+                        <button class="view-btn border border-white text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                            View
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 p-6 w-full z-30">
+                        <h3 class="text-xl font-serif text-white mb-1">Soubois</h3>
+                        <p class="text-gray-400 text-sm">Downtown</p>
+                    </div>
+                </div>
+
+                <!-- Coming Soon -->
+                <div class="group relative h-[400px] overflow-hidden cursor-pointer reveal venue-card bg-mh-gray" data-city="montreal">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center p-8">
+                            <span class="tao-subheading text-mh-gold text-[10px] tracking-[0.3em] uppercase block mb-4">Coming Soon</span>
+                            <h3 class="text-2xl font-serif text-white mb-4">New Venue</h3>
+                            <p class="text-gray-500 text-sm mb-6">Stay tuned for our newest addition</p>
+                            <button class="btn-hover border border-mh-gold text-mh-gold px-6 py-2 text-xs tracking-[0.2em] uppercase hover:bg-mh-gold hover:text-mh-navy transition-all">
+                                Notify Me
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Private Events CTA -->
+    <section class="py-24 bg-mh-navy relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-mh-gold to-transparent"></div>
+            <div class="absolute top-0 right-1/3 w-px h-full bg-gradient-to-b from-transparent via-mh-gold to-transparent"></div>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 reveal">
+            <span class="tao-subheading text-mh-gold text-[11px] block mb-6">Private Events</span>
+            <h2 class="text-4xl md:text-5xl tao-heading text-white mb-8">Host Your Event With Us</h2>
+            <p class="text-gray-400 font-light text-lg mb-12 max-w-2xl mx-auto">
+                From corporate gatherings to milestone celebrations, our dedicated events team ensures every detail is flawless.
+            </p>
+            <div class="flex flex-wrap justify-center gap-6">
+                <a href="index.html#private-events" target="_self" class="btn-hover inline-flex items-center gap-3 bg-mh-gold text-mh-navy px-10 py-4 text-xs tracking-[0.25em] uppercase hover:bg-white transition-all duration-300">
+                    Start Planning <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="mailto:events@montrealhospitality.com" class="btn-hover inline-flex items-center gap-3 border border-white/40 text-white px-10 py-4 text-xs tracking-[0.25em] uppercase hover:bg-white hover:text-mh-navy transition-all duration-300">
+                    <i class="fa-solid fa-envelope"></i> Email Us
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-black text-white pt-24 pb-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-20">
+                <div class="col-span-1 md:col-span-1">
+                    <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                         alt="Montreal Hospitality" 
+                         class="h-16 mb-8 object-contain">
+                    <p class="text-gray-500 text-sm leading-relaxed font-light">
+                        Redefining the art of the night in Montreal.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Explore</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li><a href="venues.html" target="_self" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Venues</a></li>
+                        <li><a href="sports.html" target="_self" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Sports</a></li>
+                        <li><a href="index.html#apartments" target="_self" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Apartments</a></li>
+                        <li><a href="concierge.html" target="_self" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Concierge</a></li>
+                        <li><a href="index.html#careers" target="_self" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Careers</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Contact</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li><a href="mailto:info@montrealhospitality.com" class="hover:text-mh-gold transition-colors">info@montrealhospitality.com</a></li>
+                        <li>1-514-555-0199</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Follow</h4>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors hover:scale-110 transform"><i class="fa-brands fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors hover:scale-110 transform"><i class="fa-brands fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors hover:scale-110 transform"><i class="fa-brands fa-tiktok text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-[10px] text-gray-600 uppercase tracking-widest">
+                <p>&copy; 2024 Montreal Hospitality Group</p>
+                <div class="flex gap-8 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Prevent browser from restoring scroll position on refresh
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        // Scroll to top immediately on load (before showing content)
+        window.scrollTo(0, 0);
+
+        // Loader and Hero Animation Trigger
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+
+            // Hide loader after 1.2s
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+
+                    // Trigger reveal animations after loader is gone
+                    const revealElements = document.querySelectorAll('.reveal');
+                    revealElements.forEach(el => {
+                        el.classList.add('active');
+                    });
+
+                    // Trigger stagger animations
+                    const staggerContainers = document.querySelectorAll('.stagger-children');
+                    staggerContainers.forEach(container => {
+                        container.classList.add('active');
+                    });
+
+                }, 800);
+            }, 1200);
+        });
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        let isMenuOpen = false;
+
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('-translate-x-full');
+                mobileMenuBtn.innerHTML = '<i class="fa-solid fa-times text-xl"></i>';
+            } else {
+                mobileMenu.classList.add('-translate-x-full');
+                mobileMenuBtn.innerHTML = '<i class="fa-solid fa-bars text-xl"></i>';
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMenu);
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // Filter Functionality
+        const cityFilter = document.getElementById('city-filter');
+        const typeFilter = document.getElementById('type-filter');
+        const brandFilter = document.getElementById('brand-filter');
+        const clearBtn = document.getElementById('clear-filters');
+        const venueCards = document.querySelectorAll('.venue-card');
+
+        function filterVenues() {
+            const cityValue = cityFilter.value;
+            const typeValue = typeFilter.value;
+            const brandValue = brandFilter.value;
+
+            venueCards.forEach(card => {
+                const city = card.getAttribute('data-city');
+                const type = card.getAttribute('data-type');
+                const brand = card.getAttribute('data-brand');
+
+                const cityMatch = cityValue === 'all' || city === cityValue;
+                const typeMatch = typeValue === 'all' || (type && type.includes(typeValue));
+                const brandMatch = brandValue === 'all' || brand === brandValue;
+
+                if (cityMatch && typeMatch && brandMatch) {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 300);
+                }
+            });
+        }
+
+        cityFilter.addEventListener('change', filterVenues);
+        typeFilter.addEventListener('change', filterVenues);
+        brandFilter.addEventListener('change', filterVenues);
+
+        clearBtn.addEventListener('click', () => {
+            cityFilter.value = 'all';
+            typeFilter.value = 'all';
+            brandFilter.value = 'all';
+            filterVenues();
+        });
+
+        // Hero Slideshow
+        const slideshowImages = document.querySelectorAll('.slideshow-img');
+        let currentSlide = 0;
+
+        function nextSlide() {
+            // Hide current slide
+            slideshowImages[currentSlide].style.opacity = '0';
+
+            // Move to next slide
+            currentSlide = (currentSlide + 1) % slideshowImages.length;
+
+            // Show new slide
+            slideshowImages[currentSlide].style.opacity = '1';
+        }
+
+        // Change slide every 2.5 seconds
+        setInterval(nextSlide, 2500);
+    </script>
+</body>
+</html>

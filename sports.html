@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CF Montreal | Sports Hospitality | Montreal Hospitality</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'mh-navy': '#0B0F19',
+                        'mh-gold': '#C5A059',
+                        'mh-gold-light': '#D6B88A',
+                        'mh-dark': '#05070A',
+                        'mh-gray': '#1A1D24',
+                        'cf-blue': '#0033A0',
+                        'cf-black': '#000000',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+
+        .tao-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .tao-subheading {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        /* Text Entrance Animations */
+        .hero-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            filter: blur(10px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hero-animate.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        .delay-1 { transition-delay: 0.2s; }
+        .delay-2 { transition-delay: 0.6s; }
+        .delay-3 { transition-delay: 1s; }
+        .delay-4 { transition-delay: 1.4s; }
+
+        /* Nav */
+        .nav-scrolled {
+            background-color: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(10px);
+            padding-top: 1.2rem !important;
+            padding-bottom: 1.2rem !important;
+            border-bottom: 1px solid rgba(197, 160, 89, 0.1);
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* Image Hover Effects */
+        .img-zoom-container { overflow: hidden; }
+        .img-zoom {
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .group:hover .img-zoom {
+            transform: scale(1.08);
+        }
+
+        /* Smooth underline animation */
+        .link-hover {
+            position: relative;
+        }
+        .link-hover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: #C5A059;
+            transition: width 0.3s ease;
+        }
+        .link-hover:hover::after {
+            width: 100%;
+        }
+
+        /* Button hover animations */
+        .btn-hover {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-hover:hover::before {
+            left: 100%;
+        }
+
+        /* Card hover lift */
+        .card-lift {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-lift:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Gradient text animation */
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #C5A059, #D6B88A, #C5A059);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0B0F19;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Form styling */
+        .form-input {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 2px solid #C5A059;
+            color: white;
+            padding: 1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #C5A059;
+            background: rgba(197, 160, 89, 0.05);
+        }
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Mobile image fixes */
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Line animation */
+        .line-reveal {
+            width: 0;
+            height: 1px;
+            background: #C5A059;
+            margin: 0 auto;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .line-reveal.visible {
+            width: 60px;
+        }
+
+        /* Logo glow effect */
+        .logo-glow {
+            filter: drop-shadow(0 0 30px rgba(197, 160, 89, 0.3));
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { filter: drop-shadow(0 0 30px rgba(197, 160, 89, 0.3)); }
+            50% { filter: drop-shadow(0 0 50px rgba(197, 160, 89, 0.5)); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-mh-gold selection:text-mh-navy">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                 alt="Montreal Hospitality" 
+                 class="h-24 mb-6 animate-pulse object-contain mx-auto">
+            <div class="w-32 h-[1px] bg-mh-gray mx-auto overflow-hidden">
+                <div class="w-full h-full bg-mh-gold" style="animation: shimmer 1.5s infinite;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-8 px-8 lg:px-16 flex justify-between items-center text-white uppercase text-[11px] tracking-[0.2em] font-medium">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden text-mh-gold z-50 hover:rotate-90 transition-transform duration-300">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <!-- Logo -->
+        <a href="index.html" class="absolute left-1/2 transform -translate-x-1/2 lg:static lg:transform-none z-50 group">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                 alt="Montreal Hospitality" 
+                 class="h-12 object-contain">
+        </a>
+
+        <!-- Desktop Links -->
+        <div class="hidden lg:flex items-center gap-12">
+            <a href="venues.html" class="link-hover hover:text-mh-gold transition-colors">Venues</a>
+            <a href="sports.html" class="link-hover text-mh-gold transition-colors">Sports</a>
+            <a href="index.html#apartments" class="link-hover hover:text-mh-gold transition-colors">Apartments</a>
+            <a href="concierge.html" class="link-hover hover:text-mh-gold transition-colors">Concierge</a>
+            <a href="index.html#private-events" class="link-hover hover:text-mh-gold transition-colors">Events</a>
+            <a href="index.html#careers" class="link-hover hover:text-mh-gold transition-colors">Careers</a>
+        </div>
+
+        <!-- Right Actions -->
+        <div class="hidden lg:flex items-center gap-8">
+            <a href="#" class="hover:text-mh-gold transition-colors hover:scale-110 transform duration-300"><i class="fa-brands fa-instagram text-lg"></i></a>
+            <a href="#contact" class="btn-hover border border-white/30 px-6 py-2 hover:border-mh-gold hover:text-mh-gold transition-all">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-mh-navy z-40 transform -translate-x-full transition-transform duration-500 flex flex-col justify-center items-center gap-8 lg:hidden">
+        <a href="venues.html" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Venues</a>
+        <a href="sports.html" class="text-2xl font-serif text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Sports</a>
+        <a href="index.html#apartments" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Apartments</a>
+        <a href="concierge.html" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Concierge</a>
+        <a href="index.html#private-events" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Events</a>
+        <a href="index.html#careers" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link transform hover:translate-x-2 transition-transform">Careers</a>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full overflow-hidden flex items-center justify-center">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1577223625816-7546f13df25d?q=80&w=2070&auto=format&fit=crop" 
+                 alt="CF Montreal Stadium" 
+                 class="w-full h-full object-cover opacity-40 scale-105">
+            <div class="absolute inset-0 bg-gradient-to-b from-mh-navy/60 via-mh-navy/40 to-mh-navy"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto mt-20">
+            <div class="line-reveal hero-animate delay-1 mb-8"></div>
+            
+            <p class="tao-subheading text-mh-gold mb-8 hero-animate delay-2 tracking-[0.3em] text-xs md:text-sm">
+                Premium Sports Hospitality
+            </p>
+            
+            <!-- CF Montreal Logo -->
+            <div class="mb-8 hero-animate delay-3 flex justify-center">
+                <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1770157437/Logo_of_CF_Montreal_2023.svg_sctrjp.png" 
+                     alt="CF Montréal" 
+                     class="h-32 md:h-48 object-contain logo-glow drop-shadow-2xl">
+            </div>
+            
+            <p class="text-xl md:text-2xl text-white/80 font-light italic hero-animate delay-4 mb-10">
+                Experience MLS Soccer in Ultimate Luxury
+            </p>
+            
+            <div class="hero-animate delay-4 mt-8">
+                <a href="#packages" class="btn-hover inline-block border border-mh-gold text-mh-gold px-10 py-4 text-xs tracking-[0.25em] uppercase hover:bg-mh-gold hover:text-mh-navy transition-all duration-300">
+                    View Packages
+                </a>
+            </div>
+        </div>
+
+        <!-- Floating scroll indicator -->
+        <div class="absolute bottom-12 left-1/2 transform -translate-x-1/2 text-mh-gold/50 opacity-0 scroll-indicator">
+            <i class="fa-solid fa-chevron-down text-sm"></i>
+        </div>
+
+        <style>
+            .scroll-indicator {
+                animation: fadeIn 1s ease forwards, bounce 2s infinite;
+                animation-delay: 2.5s;
+            }
+            @keyframes fadeIn {
+                to { opacity: 1; }
+            }
+            @keyframes bounce {
+                0%, 100% { transform: translateX(-50%) translateY(0); }
+                50% { transform: translateX(-50%) translateY(-10px); }
+            }
+        </style>
+    </header>
+
+    <!-- Introduction -->
+    <section class="py-24 bg-mh-navy text-center px-6 border-b border-white/5">
+        <div class="max-w-4xl mx-auto reveal">
+            <span class="tao-subheading text-mh-gold text-[11px] block mb-6 tracking-[0.3em]">SAPUTO STADIUM</span>
+            <h2 class="text-4xl md:text-5xl tao-heading text-white mb-8 leading-tight">
+                The Beautiful Game, <br><span class="italic text-mh-gold">Elevated</span>
+            </h2>
+            <p class="text-gray-400 font-light leading-relaxed text-lg">
+                Experience CF Montréal matches from the best seats at Saputo Stadium. 
+                Our premium hospitality packages combine exclusive seating with pre-match dining 
+                at our partnered venues and post-game access to Montreal's hottest nightlife spots.
+            </p>
+        </div>
+    </section>
+
+    <!-- Experience Packages -->
+    <section id="packages" class="py-32 bg-mh-dark relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <span class="tao-subheading text-mh-gold text-[11px] block mb-4">Hospitality Packages</span>
+                <h2 class="text-5xl md:text-6xl tao-heading text-white">Choose Your Experience</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Package 1: Field Side -->
+                <div class="group bg-mh-navy border border-white/10 p-8 hover:border-mh-gold/50 transition-all duration-500 card-lift reveal">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-mh-gold text-xs tracking-[0.2em] uppercase">Essential</span>
+                        <i class="fa-solid fa-futbol text-mh-gold text-2xl"></i>
+                    </div>
+                    <h3 class="text-3xl tao-heading text-white mb-4">Field Side</h3>
+                    <p class="text-gray-400 font-light mb-6 text-sm leading-relaxed">
+                        Premium midfield seating with exceptional views of the action. 
+                        Includes welcome drink and match day program.
+                    </p>
+                    <ul class="space-y-3 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Category 1 Seats</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Welcome Cocktail</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Match Day Program</span>
+                        </li>
+                    </ul>
+                    <div class="border-t border-white/10 pt-6">
+                        <p class="text-2xl text-white font-serif mb-1">From $180</p>
+                        <p class="text-gray-500 text-xs">per person</p>
+                    </div>
+                </div>
+
+                <!-- Package 2: VIP Lodge (Featured) -->
+                <div class="group bg-gradient-to-b from-mh-gold/20 to-mh-navy border border-mh-gold/50 p-8 hover:border-mh-gold transition-all duration-500 card-lift reveal relative overflow-hidden" style="transition-delay: 100ms;">
+                    <div class="absolute top-4 right-4 bg-mh-gold text-mh-navy text-[10px] font-bold uppercase tracking-widest px-3 py-1">
+                        Most Popular
+                    </div>
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-mh-gold text-xs tracking-[0.2em] uppercase">Premium</span>
+                        <i class="fa-solid fa-crown text-mh-gold text-2xl"></i>
+                    </div>
+                    <h3 class="text-3xl tao-heading text-white mb-4">VIP Lodge</h3>
+                    <p class="text-gray-400 font-light mb-6 text-sm leading-relaxed">
+                        Elevated experience with private lounge access, premium dining, 
+                        and exclusive in-stadium hospitality.
+                    </p>
+                    <ul class="space-y-3 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>VIP Lodge Seating</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Pre-Match 3-Course Dining</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Premium Open Bar</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Valet Parking</span>
+                        </li>
+                    </ul>
+                    <div class="border-t border-white/10 pt-6">
+                        <p class="text-2xl text-white font-serif mb-1">From $450</p>
+                        <p class="text-gray-500 text-xs">per person</p>
+                    </div>
+                </div>
+
+                <!-- Package 3: Private Suite -->
+                <div class="group bg-mh-navy border border-white/10 p-8 hover:border-mh-gold/50 transition-all duration-500 card-lift reveal" style="transition-delay: 200ms;">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-mh-gold text-xs tracking-[0.2em] uppercase">Ultimate</span>
+                        <i class="fa-solid fa-gem text-mh-gold text-2xl"></i>
+                    </div>
+                    <h3 class="text-3xl tao-heading text-white mb-4">Private Suite</h3>
+                    <p class="text-gray-400 font-light mb-6 text-sm leading-relaxed">
+                        The ultimate luxury experience. Private suite for 12-20 guests 
+                        with dedicated concierge and chef-curated menu.
+                    </p>
+                    <ul class="space-y-3 mb-8 text-sm text-gray-300">
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Private Suite (12-20 guests)</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Chef-Curated Menu</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Dedicated Concierge</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-check text-mh-gold text-xs"></i>
+                            <span>Post-Game Venue Access</span>
+                        </li>
+                    </ul>
+                    <div class="border-t border-white/10 pt-6">
+                        <p class="text-2xl text-white font-serif mb-1">From $8,500</p>
+                        <p class="text-gray-500 text-xs">per suite</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Details -->
+    <section class="py-32 bg-mh-navy relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal order-2 lg:order-1">
+                    <img src="https://images.unsplash.com/photo-1522778119026-d647f0565c6a?q=80&w=2070&auto=format&fit=crop" 
+                         alt="Soccer Stadium Experience" 
+                         class="w-full h-[600px] object-cover rounded-sm">
+                </div>
+                
+                <div class="order-1 lg:order-2 reveal">
+                    <span class="tao-subheading text-mh-gold text-[11px] block mb-4 tracking-[0.3em]">THE EXPERIENCE</span>
+                    <h2 class="text-4xl md:text-5xl tao-heading text-white mb-8">More Than a Match</h2>
+                    
+                    <div class="space-y-8">
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 rounded-full bg-mh-gold/10 flex items-center justify-center flex-shrink-0 group-hover:bg-mh-gold/20 transition-colors">
+                                <i class="fa-solid fa-utensils text-mh-gold"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-serif text-xl mb-2">Pre-Match Dining</h4>
+                                <p class="text-gray-400 font-light text-sm leading-relaxed">
+                                    Begin your evening at one of our exclusive partnered venues. 
+                                    Enjoy a curated menu and craft cocktails before heading to the stadium.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 rounded-full bg-mh-gold/10 flex items-center justify-center flex-shrink-0 group-hover:bg-mh-gold/20 transition-colors">
+                                <i class="fa-solid fa-car text-mh-gold"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-serif text-xl mb-2">Luxury Transport</h4>
+                                <p class="text-gray-400 font-light text-sm leading-relaxed">
+                                    Complimentary chauffeured transportation from your residence 
+                                    or hotel directly to Saputo Stadium's VIP entrance.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 rounded-full bg-mh-gold/10 flex items-center justify-center flex-shrink-0 group-hover:bg-mh-gold/20 transition-colors">
+                                <i class="fa-solid fa-champagne-glass text-mh-gold"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-serif text-xl mb-2">Post-Game Access</h4>
+                                <p class="text-gray-400 font-light text-sm leading-relaxed">
+                                    Continue the celebration with skip-the-line access to 
+                                    Yoko Luna, Hang Bar, or Bord'Elle after the final whistle.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-6 group">
+                            <div class="w-12 h-12 rounded-full bg-mh-gold/10 flex items-center justify-center flex-shrink-0 group-hover:bg-mh-gold/20 transition-colors">
+                                <i class="fa-solid fa-star text-mh-gold"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-serif text-xl mb-2">Player Meet & Greets</h4>
+                                <p class="text-gray-400 font-light text-sm leading-relaxed">
+                                    Select packages include exclusive opportunities to meet 
+                                    CF Montréal players and coaching staff.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2025 Season Schedule Teaser -->
+    <section class="py-24 bg-mh-dark border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <span class="tao-subheading text-mh-gold text-[11px] block mb-4">2025 SEASON</span>
+                <h2 class="text-4xl md:text-5xl tao-heading text-white">Key Matches</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-mh-navy border border-white/10 p-6 text-center hover:border-mh-gold/50 transition-all group reveal">
+                    <p class="text-mh-gold text-xs tracking-widest uppercase mb-2">March 2025</p>
+                    <h4 class="text-white font-serif text-lg mb-2">Home Opener</h4>
+                    <p class="text-gray-500 text-xs">vs Toronto FC</p>
+                </div>
+                
+                <div class="bg-mh-navy border border-white/10 p-6 text-center hover:border-mh-gold/50 transition-all group reveal" style="transition-delay: 100ms;">
+                    <p class="text-mh-gold text-xs tracking-widest uppercase mb-2">May 2025</p>
+                    <h4 class="text-white font-serif text-lg mb-2">Canadian Derby</h4>
+                    <p class="text-gray-500 text-xs">vs Vancouver</p>
+                </div>
+                
+                <div class="bg-mh-navy border border-white/10 p-6 text-center hover:border-mh-gold/50 transition-all group reveal" style="transition-delay: 200ms;">
+                    <p class="text-mh-gold text-xs tracking-widest uppercase mb-2">July 2025</p>
+                    <h4 class="text-white font-serif text-lg mb-2">MLS Showcase</h4>
+                    <p class="text-gray-500 text-xs">vs LA Galaxy</p>
+                </div>
+                
+                <div class="bg-mh-navy border border-white/10 p-6 text-center hover:border-mh-gold/50 transition-all group reveal" style="transition-delay: 300ms;">
+                    <p class="text-mh-gold text-xs tracking-widest uppercase mb-2">September 2025</p>
+                    <h4 class="text-white font-serif text-lg mb-2">Playoff Push</h4>
+                    <p class="text-gray-500 text-xs">vs Inter Miami</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inquiry Form -->
+    <section id="contact" class="py-32 bg-mh-navy relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, #C5A059 1px, transparent 0); background-size: 40px 40px;"></div>
+        </div>
+        
+        <div class="max-w-4xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <span class="tao-subheading text-mh-gold text-[11px] block mb-4">RESERVATIONS</span>
+                <h2 class="text-4xl md:text-5xl tao-heading text-white mb-4">Secure Your Seats</h2>
+                <p class="text-gray-400 font-light">
+                    Complete the form below and our hospitality team will contact you within 24 hours.
+                </p>
+            </div>
+
+            <form class="space-y-8 reveal" onsubmit="event.preventDefault(); alert('Thank you for your inquiry. Our team will contact you shortly.');">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">First Name</label>
+                        <input type="text" class="form-input" placeholder="John" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Last Name</label>
+                        <input type="text" class="form-input" placeholder="Doe" required>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Email</label>
+                        <input type="email" class="form-input" placeholder="john@example.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Phone</label>
+                        <input type="tel" class="form-input" placeholder="(514) 555-0199">
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Preferred Package</label>
+                        <select class="form-input bg-mh-navy">
+                            <option value="">Select Package</option>
+                            <option value="field">Field Side</option>
+                            <option value="vip">VIP Lodge</option>
+                            <option value="suite">Private Suite</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Number of Guests</label>
+                        <input type="number" class="form-input" placeholder="2" min="1">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Special Requests</label>
+                    <textarea class="form-input h-32 resize-none" placeholder="Tell us about any special occasions or requirements..."></textarea>
+                </div>
+
+                <div class="text-center pt-4">
+                    <button type="submit" class="btn-hover bg-mh-gold text-mh-navy px-12 py-4 uppercase tracking-[0.25em] text-xs font-bold hover:bg-white transition-all duration-300">
+                        Submit Inquiry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white pt-24 pb-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-20">
+                <div class="col-span-1 md:col-span-1">
+                    <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                         alt="Montreal Hospitality" 
+                         class="h-16 mb-8 object-contain">
+                    <p class="text-gray-500 text-sm leading-relaxed font-light">
+                        Redefining the art of the night in Montreal.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Explore</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li><a href="venues.html" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Venues</a></li>
+                        <li><a href="sports.html" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Sports</a></li>
+                        <li><a href="index.html#apartments" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Apartments</a></li>
+                        <li><a href="concierge.html" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Concierge</a></li>
+                        <li><a href="index.html#careers" class="hover:text-mh-gold transition-colors hover:translate-x-1 inline-block transform">Careers</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Contact</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li><a href="mailto:sports@montrealhospitality.com" class="hover:text-mh-gold transition-colors">sports@montrealhospitality.com</a></li>
+                        <li>1-514-555-0199</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Follow</h4>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors hover:scale-110 transform"><i class="fa-brands fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors hover:scale-110 transform"><i class="fa-brands fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors hover:scale-110 transform"><i class="fa-brands fa-tiktok text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-[10px] text-gray-600 uppercase tracking-widest">
+                <p>&copy; 2024 Montreal Hospitality Group</p>
+                <div class="flex gap-8 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Prevent browser from restoring scroll position on refresh
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        // Scroll to top immediately on load
+        window.scrollTo(0, 0);
+
+        // Loader and Hero Animation Trigger
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    
+                    // Trigger hero animations
+                    const heroElements = document.querySelectorAll('.hero-animate');
+                    heroElements.forEach(el => {
+                        el.classList.add('visible');
+                    });
+                    
+                    const line = document.querySelector('.line-reveal');
+                    if (line) line.classList.add('visible');
+                    
+                }, 800);
+            }, 1200);
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('nav-scrolled');
+            } else {
+                navbar.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            const elementVisible = 100;
+
+            revealElements.forEach((reveal) => {
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveal.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        let isMenuOpen = false;
+
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('-translate-x-full');
+                mobileMenuBtn.innerHTML = '<i class="fa-solid fa-times text-xl"></i>';
+            } else {
+                mobileMenu.classList.add('-translate-x-full');
+                mobileMenuBtn.innerHTML = '<i class="fa-solid fa-bars text-xl"></i>';
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMenu);
+        
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
